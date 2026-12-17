@@ -29,7 +29,7 @@
     return [item.title, (item.style.indexOf('vocal') === 0 ? 'Original song · inspired by ' : 'Original music · inspired by ') + INSP[item.style]];
   }
   var set = $('radio'), dial = set.querySelector('.r-dial'), tune = $('r-tune'), needle = $('r-needle');
-  // Each band (Exotica, Steel, Surf, Beach pop, Tiki John) gets an equal share of the dial,
+  // Each band (Exotica, Steel, Surf, Summer songs, Tiki John) gets an equal share of the dial,
   // with its songs spaced evenly inside it.
   function bandOf(it) { return it.post ? 'john' : it.style.indexOf('vocal') === 0 ? 'vocal' : it.style; }
   var BANDS = [], members = {};
@@ -116,7 +116,7 @@
   var list = $('r-list');
   if (list) {
     var KEY = function (t) { return t.src.split('/').pop(); };
-    var BANDNAME = { exotica: 'Exotica', steel: 'Steel guitar', surf: 'Surf', vocal: 'Beach pop' };
+    var BANDNAME = { exotica: 'Exotica', steel: 'Steel guitar', surf: 'Surf', vocal: 'Summer songs' };
     var store = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
     var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
     var stars = store('tikiStars', {}), favs = store('tikiFavs', {}), shared = {};

@@ -42,12 +42,13 @@
     if (!item) return ['Press play to tune in', 'Tiki Bar Radio'];
     if (item.quip) return ['A word from Tiki John', 'Station break · Tiki John'];
     if (item.post) return [item.post.title, 'Station break · Tiki John'];
+    if (item.style.indexOf('xmas') === 0) return [item.title, 'Christmas classic · public-domain carol, our island arrangement'];
     return [item.title, (/vocal|anthem/.test(item.style) ? 'Original song · inspired by ' : 'Original music · inspired by ') + INSP[item.style]];
   }
   var set = $('radio'), dial = set.querySelector('.r-dial'), tune = $('r-tune'), needle = $('r-needle');
   // Each band (Exotica, Steel, Surf, Summer songs, Rock, Tiki John) gets an equal share of the dial,
   // with its songs spaced evenly inside it.
-  function bandOf(it) { return it.post ? 'john' : it.style.indexOf('vocal') === 0 ? 'vocal' : it.style.indexOf('rock') === 0 ? 'rock' : it.style; }
+  function bandOf(it) { return it.post ? 'john' : it.style.indexOf('vocal') === 0 ? 'vocal' : it.style.indexOf('rock') === 0 ? 'rock' : it.style.indexOf('xmas') === 0 ? 'xmas' : it.style; }
   var BANDS = [], members = {};
   DIAL.forEach(function (it, i) { var b = bandOf(it); if (!members[b]) { members[b] = []; BANDS.push(b); } members[b].push(i); });
   var POS = [];
@@ -132,7 +133,7 @@
   var list = $('r-list');
   if (list) {
     var KEY = function (t) { return t.src.split('/').pop(); };
-    var BANDNAME = { exotica: 'Exotica', steel: 'Steel guitar', surf: 'Surf', vocal: 'Summer songs', rock: 'Rock' };
+    var BANDNAME = { exotica: 'Exotica', steel: 'Steel guitar', surf: 'Surf', vocal: 'Summer songs', rock: 'Rock', xmas: 'Christmas' };
     var store = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
     var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
     var stars = store('tikiStars', {}), favs = store('tikiFavs', {}), shared = {};

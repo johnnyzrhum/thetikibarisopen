@@ -5,7 +5,7 @@
   var S = window.STATION; if (!S) return;
   var $ = function (id) { return document.getElementById(id); };
   var au = new Audio(); au.preload = 'none';
-  var INSP = { exotica: 'Martin Denny, Arthur Lyman and Les Baxter', steel: 'Sol Hoʻopiʻi, Jerry Byrd and Alfred Apaka', surf: 'Dick Dale, The Ventures and The Chantays', 'vocal-newwave': 'The Go-Go’s', 'vocal-beachparty': 'Frankie Avalon and Annette Funicello', 'vocal-harmony': 'The Beach Boys' };
+  var INSP = { exotica: 'Martin Denny, Arthur Lyman and Les Baxter', steel: 'Sol Hoʻopiʻi, Jerry Byrd and Alfred Apaka', surf: 'Dick Dale, The Ventures and The Chantays', 'vocal-newwave': 'The Go-Go’s', 'vocal-beachparty': 'Frankie Avalon and Annette Funicello', 'vocal-harmony': 'The Beach Boys', 'vocal-80s-night': 'Don Henley', 'vocal-80s-anthem': 'Bryan Adams' };
   var DIAL = S.tracks.concat(S.breaks); // same order as the bands printed on the dial
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function gap() { return 3 + Math.floor(Math.random() * 3); } // 3, 4 or 5 songs

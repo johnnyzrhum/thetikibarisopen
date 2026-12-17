@@ -5,7 +5,7 @@
   var S = window.STATION; if (!S) return;
   var $ = function (id) { return document.getElementById(id); };
   var au = new Audio(); au.preload = 'none';
-  var INSP = { exotica: 'Martin Denny, Arthur Lyman and Les Baxter', steel: 'Sol Hoʻopiʻi, Jerry Byrd and Alfred Apaka', surf: 'Dick Dale, The Ventures and The Chantays', 'vocal-newwave': 'The Go-Go’s', 'vocal-beachparty': 'Frankie Avalon and Annette Funicello', 'vocal-harmony': 'The Beach Boys', 'vocal-80s-night': 'Don Henley', 'vocal-80s-anthem': 'Bryan Adams' };
+  var INSP = { exotica: 'Martin Denny, Arthur Lyman and Les Baxter', steel: 'Sol Hoʻopiʻi, Jerry Byrd and Alfred Apaka', surf: 'Dick Dale, The Ventures and The Chantays', 'vocal-newwave': 'The Go-Go’s', 'vocal-beachparty': 'Frankie Avalon and Annette Funicello', 'vocal-harmony': 'The Beach Boys', 'vocal-80s-night': 'Don Henley', 'vocal-80s-anthem': 'Bryan Adams', rock: 'The Rolling Stones', 'rock-vocal': 'The Rolling Stones' };
   var DIAL = S.tracks.concat(S.breaks); // same order as the bands printed on the dial
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function gap() { return 3 + Math.floor(Math.random() * 3); } // 3, 4 or 5 songs
@@ -26,12 +26,12 @@
   function label(item) {
     if (!item) return ['Press play to tune in', 'Tiki Bar Radio'];
     if (item.post) return [item.post.title, 'Station break · Tiki John'];
-    return [item.title, (item.style.indexOf('vocal') === 0 ? 'Original song · inspired by ' : 'Original music · inspired by ') + INSP[item.style]];
+    return [item.title, (/vocal/.test(item.style) ? 'Original song · inspired by ' : 'Original music · inspired by ') + INSP[item.style]];
   }
   var set = $('radio'), dial = set.querySelector('.r-dial'), tune = $('r-tune'), needle = $('r-needle');
-  // Each band (Exotica, Steel, Surf, Summer songs, Tiki John) gets an equal share of the dial,
+  // Each band (Exotica, Steel, Surf, Summer songs, Rock, Tiki John) gets an equal share of the dial,
   // with its songs spaced evenly inside it.
-  function bandOf(it) { return it.post ? 'john' : it.style.indexOf('vocal') === 0 ? 'vocal' : it.style; }
+  function bandOf(it) { return it.post ? 'john' : it.style.indexOf('vocal') === 0 ? 'vocal' : it.style.indexOf('rock') === 0 ? 'rock' : it.style; }
   var BANDS = [], members = {};
   DIAL.forEach(function (it, i) { var b = bandOf(it); if (!members[b]) { members[b] = []; BANDS.push(b); } members[b].push(i); });
   var POS = [];
@@ -116,7 +116,7 @@
   var list = $('r-list');
   if (list) {
     var KEY = function (t) { return t.src.split('/').pop(); };
-    var BANDNAME = { exotica: 'Exotica', steel: 'Steel guitar', surf: 'Surf', vocal: 'Summer songs' };
+    var BANDNAME = { exotica: 'Exotica', steel: 'Steel guitar', surf: 'Surf', vocal: 'Summer songs', rock: 'Rock' };
     var store = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
     var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
     var stars = store('tikiStars', {}), favs = store('tikiFavs', {}), shared = {};
@@ -141,7 +141,7 @@
       listOrder = sorted(); pool = listOrder.length ? listOrder : S.tracks;
       $('r-count').textContent = genre === 'all' ? 'All ' + S.tracks.length + ' songs' : BANDNAME[genre] + ' · ' + listOrder.length + ' songs';
       list.innerHTML = listOrder.map(function (t, n) {
-        var k = KEY(t), r = stars[k] || 0, f = !!favs[k], band = t.style.indexOf('vocal') === 0 ? 'vocal' : t.style, sh = shared[k];
+        var k = KEY(t), r = stars[k] || 0, f = !!favs[k], band = bandOf(t), sh = shared[k];
         var st = '';
         for (var i = 1; i <= 5; i++) st += '<button class="r-star' + (i <= r ? ' on' : '') + '" data-k="' + k + '" data-r="' + i + '" aria-label="Rate ' + esc(t.title) + ' ' + i + ' star' + (i > 1 ? 's' : '') + '" aria-pressed="' + (i === r) + '">' + STAR + '</button>';
         return '<li class="r-row" data-k="' + k + '"><button class="r-pick" data-k="' + k + '"><span class="r-num">' + (n + 1) + '</span><span class="r-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +

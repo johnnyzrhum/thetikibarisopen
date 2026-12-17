@@ -284,3 +284,6 @@ body.popout{background:var(--cream)}
 .pop-head img{width:40px;height:40px}
 .pop-head b{display:block;color:var(--cream);font-size:20px;letter-spacing:-.02em;line-height:1.1}
 .pop-head span{font-size:13px;color:#f0d6b8}
+.video{position:relative;aspect-ratio:16/9;margin:18px 0 14px;border:4px solid var(--brown);border-radius:16px;overflow:hidden;background:#1b1b1b;box-shadow:6px 6px 0 var(--sun)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.small-note{font-size:14px;color:var(--ink2)}

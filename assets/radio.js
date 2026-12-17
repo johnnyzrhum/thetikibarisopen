@@ -12,19 +12,35 @@
   var tq = [], bq = [], last = null, lastSong = null, until = 0, cur = null, started = false;
   var mode = 'shuffle', listOrder = S.tracks.slice(), pool = S.tracks; // listOrder = the song list as sorted and filtered; pool = songs in the chosen genre
   function nextTrack() {
-    if (mode === 'order') { var i = last && !last.post ? listOrder.indexOf(last) : (lastSong ? listOrder.indexOf(lastSong) : -1); return listOrder[(i + 1) % listOrder.length]; }
+    if (mode === 'order') { var i = lastSong ? listOrder.indexOf(lastSong) : -1; return listOrder[(i + 1) % listOrder.length]; }
     if (!tq.length) { tq = shuffle(pool); if (last && tq[0] === last && tq.length > 1) tq.push(tq.shift()); } return tq.shift(); }
   function nextBreak() { if (!bq.length) { bq = shuffle(S.breaks); if (last && bq[0] === last && bq.length > 1) bq.push(bq.shift()); } return bq.shift(); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // Tiki John one-liners: about one break in three gets a quip just before or just after it.
+  var qq = [], quipBefore = false, afterBreak = false;
+  function quip(when) {
+    var all = (S.quips || []).filter(function (q) { return q.when === 'any' || q.when === when; });
+    if (!all.length || Math.random() > 0.35) return null;
+    qq = qq.filter(function (q) { return all.indexOf(q) >= 0; });
+    if (!qq.length) qq = shuffle(all);
+    return qq.shift();
+  }
   function pick() {
     var item;
-    if (!started) { started = true; item = nextBreak(); until = gap(); }
-    else if (until <= 0) { item = nextBreak(); until = gap(); }
-    else { item = nextTrack(); until--; }
+    if (!started) { started = true; item = nextBreak(); until = gap(); afterBreak = true; }
+    else if (until <= 0) {
+      item = !quipBefore && quip('before');
+      if (item) quipBefore = true; else { quipBefore = false; item = nextBreak(); until = gap(); afterBreak = true; }
+    }
+    else {
+      item = afterBreak && quip('after'); afterBreak = false;
+      if (!item) { item = nextTrack(); until--; }
+    }
     return item;
   }
   function label(item) {
     if (!item) return ['Press play to tune in', 'Tiki Bar Radio'];
+    if (item.quip) return ['A word from Tiki John', 'Station break · Tiki John'];
     if (item.post) return [item.post.title, 'Station break · Tiki John'];
     return [item.title, (/vocal/.test(item.style) ? 'Original song · inspired by ' : 'Original music · inspired by ') + INSP[item.style]];
   }
@@ -43,7 +59,7 @@
   }
   function moveNeedle(i) { needle.style.left = (tune.offsetLeft + POS[i] * tune.offsetWidth) + 'px'; }
   function play(item) {
-    cur = item; last = item; if (!item.post) lastSong = item;
+    cur = item; last = item; if (!item.post && !item.quip) lastSong = item;
     au.src = item.src; au.play().catch(function () { });
     var i = DIAL.indexOf(item); if (i >= 0) { tune.value = i; moveNeedle(i); }
     render();
@@ -152,7 +168,7 @@
       mark(cur);
     }
     function mark(item) {
-      var k = item && !item.post ? KEY(item) : null;
+      var k = item && !item.post && !item.quip ? KEY(item) : null;
       [].forEach.call(list.children, function (li) { var on = li.getAttribute('data-k') === k; li.classList.toggle('playing', on); li.classList.toggle('paused', on && au.paused); });
     }
     function byKey(k) { for (var i = 0; i < S.tracks.length; i++) if (KEY(S.tracks[i]) === k) return S.tracks[i]; }

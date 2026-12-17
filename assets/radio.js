@@ -25,6 +25,19 @@
     if (mode === 'order') { var i = lastSong ? listOrder.indexOf(lastSong) : -1; return listOrder[(i + 1) % listOrder.length]; }
     if (!tq.length) { tq = shuffle(pool); if (last && tq[0] === last && tq.length > 1) tq.push(tq.shift()); } return tq.shift(); }
   function nextBreak() { if (!bq.length) { bq = shuffle(S.breaks); if (last && bq[0] === last && bq.length > 1) bq.push(bq.shift()); } return bq.shift(); }
+  // Sharing: the phone's share sheet where there is one, otherwise copy the link.
+  var toast = null;
+  function say(msg) {
+    if (!toast) { toast = document.createElement('div'); toast.className = 'r-toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast); }
+    toast.textContent = msg; toast.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+  function share(t) {
+    var url = location.origin + '/radio/song/' + t.id + '/', text = 'Listen to ' + t.title + ' on Tiki Bar Radio';
+    if (navigator.share) { navigator.share({ title: t.title + ' · Tiki Bar Radio', text: text, url: url }).catch(function () { }); return; }
+    var done = function () { say('Link copied. Paste it anywhere to share ' + t.title + '.'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+    else window.prompt('Copy this link:', url);
+  }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   // Tiki John one-liners: about one break in three gets a quip just before or just after it.
   var qq = [], quipBefore = false, afterBreak = false;
@@ -98,6 +111,7 @@
       card.hidden = false;
     } else card.hidden = true;
     if (window.tikiList) window.tikiList.mark(cur);
+    var sl = $('r-sharelbl'); if (sl) sl.textContent = lastSong ? 'Share this song' : 'Share Tiki Bar Radio';
   }
   au.addEventListener('ended', function () { play(pick()); });
   au.addEventListener('error', function () { if (cur) setTimeout(function () { play(pick()); }, 800); });
@@ -138,6 +152,14 @@
   vol.addEventListener('input', function () { setVol(); try { localStorage.setItem('tikiVol', vol.value); } catch (e) { } });
   vol.parentNode.addEventListener('wheel', function (e) { e.preventDefault(); vol.value = Math.max(0, Math.min(100, +vol.value - Math.sign(e.deltaY) * 5)); vol.dispatchEvent(new Event('input')); }, { passive: false });
 
+  var sn = $('r-sharenow');
+  if (sn) sn.addEventListener('click', function () {
+    if (lastSong) return share(lastSong);
+    var url = location.origin + '/radio/';
+    if (navigator.share) { navigator.share({ title: 'Tiki Bar Radio', text: 'Original island music, with Tiki John pouring the drinks', url: url }).catch(function () { }); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say('Link copied. Paste it anywhere to share Tiki Bar Radio.'); }, function () { window.prompt('Copy this link:', url); });
+    else window.prompt('Copy this link:', url);
+  });
   var pop = $('r-pop');
   if (pop) pop.addEventListener('click', function () {
     var w = window.open('/radio/player/', 'tikiradio', 'width=1040,height=860');
@@ -171,18 +193,6 @@
     var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
     var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
     var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-    var toast = null;
-    function say(msg) {
-      if (!toast) { toast = document.createElement('div'); toast.className = 'r-toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast); }
-      toast.textContent = msg; toast.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { toast.classList.remove('show'); }, 2200);
-    }
-    function share(t) {
-      var url = location.origin + '/radio/song/' + t.id + '/', text = 'Listen to ' + t.title + ' on Tiki Bar Radio';
-      if (navigator.share) { navigator.share({ title: t.title + ' · Tiki Bar Radio', text: text, url: url }).catch(function () { }); return; }
-      var done = function () { say('Link copied. Paste it anywhere to share ' + t.title + '.'); };
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
-      else window.prompt('Copy this link:', url);
-    }
     var genre = 'all', gBox = $('r-genres');
     function draw() {
       listOrder = sorted(); pool = listOrder.length ? listOrder : S.tracks;

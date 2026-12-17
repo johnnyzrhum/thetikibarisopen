@@ -448,3 +448,8 @@ html[data-theme="dark"] .r-toast{background:#FFF7EA;color:#3E250C}
 .r-pick{flex:1 1 170px}
 .r-row .r-rate{margin-left:auto}
 .r-share:focus-visible{outline:3px solid var(--aqua);outline-offset:1px}
+/* Home player: Open the full player + Share, side by side */
+.r-btnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.r-btnrow .r-popbtn{margin:0}
+.r-sharenow{display:inline-flex;align-items:center;gap:8px}
+.r-sharenow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

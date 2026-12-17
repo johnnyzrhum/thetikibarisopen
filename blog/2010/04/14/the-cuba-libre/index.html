@@ -12,12 +12,14 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/tiki-icon.png">
 <link rel="alternate" type="application/rss+xml" title="The Tiki Bar Is Open" href="/feed.xml">
-<link rel="stylesheet" href="/assets/site.css?v=5181da7a">
+<link rel="stylesheet" href="/assets/site.css?v=03990007">
+<script>(function(){try{var t=localStorage.getItem('tikiTheme')}catch(e){}var m=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');document.documentElement.setAttribute('data-theme',t||(m&&m.matches?'dark':'light'));if(!t&&m&&m.addEventListener)m.addEventListener('change',function(e){try{if(localStorage.getItem('tikiTheme'))return}catch(x){}document.documentElement.setAttribute('data-theme',e.matches?'dark':'light')})})();</script>
 </head>
 <body>
 <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="masthead">
   <a class="logo" href="/"><img src="/assets/logo.png" width="1005" height="200" alt="The Tiki Bar Is Open: Cocktails, Music &amp; Recipes For A Simple Island Lifestyle"></a>
+  <button class="theme-btn" type="button" aria-label="Switch to dark mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" class="nav"><a href="/radio/">Radio</a><a href="/blog/category/cocktails/">Cocktails</a><a href="/blog/category/food/">Food</a><a href="/blog/category/lifestyle/">Lifestyle</a><a href="/blog/mixology/">Mixology</a><a href="/blog/tikipop/">Tiki Pop</a><a href="/blog/tiki-pop-scrapbook/">Scrapbook</a><a href="/blog/about/">About</a><a href="/blog/contact/">Contact</a></nav>
 </header>
@@ -31,7 +33,7 @@
 <p><br /></p>
 <div><strong>History</strong></div>
 <div>Not to be outdone by other great cocktails, the Cuba Libre's past has some mystery to it and accounts of it's inception vary. What all stories seem to have in common is that the drink dates back to around 1900. As the name implies, it's a Cuban cocktail but probably has some American influence (that would be the cola). 1900 is when Coca-Cola became available in Cuba. However, "Cuba Libre!" was the battle cry of the Cuba Liberation Army during the war of independence that ended in 1878. So, before cola it is likely the drink was originally made with cola nuts and coca before it was popularized (and much easier to make) with cola.</div>
-<div><a href="http://www.amazon.com/gp/offer-listing/B001NGA0MS?ie=UTF8&amp;tag=thtibaisopco-20&amp;linkCode=am2&amp;camp=1789&amp;creative=9325&amp;creativeASIN=B001NGA0MS"><img loading="lazy" class="size-full wp-image-378 alignright" title="Purchase Andrew Sisters MP3s" src="/blog/wp-content/uploads/2010/04/51fIHJC6ekL._SL110_.jpg" alt="" width="110" height="110" /></a>As Tiki Pop Culture grew in the US, so did the drink's popularity. In 1945 The Andrews Sisters recorded a song named after the drink's ingredients, "Rum and Coca-Cola." Cola and rum were both cheap at the time too so this probably also contributed to the concoction's popularity. It remains one of the most popular American drinks today.</div>
+<div><a href="http://www.amazon.com/gp/offer-listing/B001NGA0MS?ie=UTF8&amp;tag=thtibaisopco-20&amp;linkCode=am2&amp;camp=1789&amp;creative=9325&amp;creativeASIN=B001NGA0MS" rel="noopener" target="_blank"><img loading="lazy" class="size-full wp-image-378 alignright" title="Purchase Andrew Sisters MP3s" src="/blog/wp-content/uploads/2010/04/51fIHJC6ekL._SL110_.jpg" alt="" width="110" height="110" /></a>As Tiki Pop Culture grew in the US, so did the drink's popularity. In 1945 The Andrews Sisters recorded a song named after the drink's ingredients, "Rum and Coca-Cola." Cola and rum were both cheap at the time too so this probably also contributed to the concoction's popularity. It remains one of the most popular American drinks today.</div>
 <p><br /></p>
 <div><strong>Ingredients</strong></div>
 <div id="_mcePaste">Juice of 1/4 lemon wedge</div>
@@ -76,6 +78,7 @@
   <span class="foot-star s1"><svg class="star" viewBox="0 0 100 100" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="92"/><line x1="14" y1="28" x2="86" y2="72"/><line x1="14" y1="72" x2="86" y2="28"/></g><g fill="currentColor"><circle cx="50" cy="8" r="7"/><circle cx="50" cy="92" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="86" cy="72" r="7"/><circle cx="14" cy="72" r="7"/><circle cx="86" cy="28" r="7"/></g></svg></span><span class="foot-star s2"><svg class="star" viewBox="0 0 100 100" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="92"/><line x1="14" y1="28" x2="86" y2="72"/><line x1="14" y1="72" x2="86" y2="28"/></g><g fill="currentColor"><circle cx="50" cy="8" r="7"/><circle cx="50" cy="92" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="86" cy="72" r="7"/><circle cx="14" cy="72" r="7"/><circle cx="86" cy="28" r="7"/></g></svg></span>
 </footer>
 <script>
+(function(){var b=document.querySelector('.theme-btn'),h=document.documentElement;function lab(){b.setAttribute('aria-label',h.getAttribute('data-theme')==='dark'?'Switch to light mode':'Switch to dark mode')}lab();b.addEventListener('click',function(){var t=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',t);try{localStorage.setItem('tikiTheme',t)}catch(e){}lab()})})();
 document.querySelector('.menu-btn').addEventListener('click',function(){var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)});
 </script>
 </body>

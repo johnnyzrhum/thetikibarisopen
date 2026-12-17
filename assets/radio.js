@@ -213,4 +213,14 @@
     draw();
   }
   moveNeedle(0); render();
+
+  // While the radio is playing, links to other pages on the site open in a new tab so the music keeps going.
+  document.addEventListener('click', function (e) {
+    if (au.paused || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    var u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+    e.preventDefault(); window.open(u.href, '_blank', 'noopener');
+  });
 })();

@@ -256,7 +256,7 @@
     try { if (localStorage.getItem('tikiMode') === 'order') setMode('order'); } catch (e) { }
     window.tikiList = { mark: mark };
     draw();
-    if (shared0) { var row = list.querySelector('.r-row[data-k="' + KEY(shared0) + '"]'); if (row) { row.classList.add('shared'); setTimeout(function () { set.scrollIntoView({ block: 'start' }); }, 50); } }
+    if (shared0) { var row = list.querySelector('.r-row[data-k="' + KEY(shared0) + '"]'); if (row) row.classList.add('shared'); }
   }
   moveNeedle(0); render();
 

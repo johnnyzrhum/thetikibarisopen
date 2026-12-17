@@ -298,3 +298,8 @@ body.popout{background:var(--cream)}
 .about-quote{margin:0 0 28px;padding:18px 22px;background:#fff;border:3px solid var(--teal);border-radius:16px;box-shadow:5px 5px 0 var(--aqua)}
 .about-quote p{margin:0 0 6px;font-size:21px;font-weight:bold;color:var(--teal);letter-spacing:-.02em;line-height:1.35}
 .about-quote cite{font-style:normal;font-size:15px;color:var(--ink2)}
+.r-genres{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.r-genres button{font:bold 14px var(--font);padding:8px 14px;min-height:40px;border-radius:999px;border:2px solid var(--teal);background:#fff;color:var(--teal);cursor:pointer}
+.r-genres button span{font-weight:normal;opacity:.8;margin-left:2px}
+.r-genres button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.r-genres button:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}

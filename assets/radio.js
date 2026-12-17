@@ -10,10 +10,10 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function gap() { return 3 + Math.floor(Math.random() * 3); } // 3, 4 or 5 songs
   var tq = [], bq = [], last = null, lastSong = null, until = 0, cur = null, started = false;
-  var mode = 'shuffle', listOrder = S.tracks.slice(); // listOrder = the song list as currently sorted
+  var mode = 'shuffle', listOrder = S.tracks.slice(), pool = S.tracks; // listOrder = the song list as sorted and filtered; pool = songs in the chosen genre
   function nextTrack() {
     if (mode === 'order') { var i = last && !last.post ? listOrder.indexOf(last) : (lastSong ? listOrder.indexOf(lastSong) : -1); return listOrder[(i + 1) % listOrder.length]; }
-    if (!tq.length) { tq = shuffle(S.tracks); if (last && tq[0] === last && tq.length > 1) tq.push(tq.shift()); } return tq.shift(); }
+    if (!tq.length) { tq = shuffle(pool); if (last && tq[0] === last && tq.length > 1) tq.push(tq.shift()); } return tq.shift(); }
   function nextBreak() { if (!bq.length) { bq = shuffle(S.breaks); if (last && bq[0] === last && bq.length > 1) bq.push(bq.shift()); } return bq.shift(); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pick() {
@@ -127,7 +127,7 @@
     if (S.api) { var o = document.createElement('option'); o.value = 'loved'; o.textContent = 'Most loved'; sortSel.insertBefore(o, sortSel.options[1]); }
     function score(t) { var s = shared[KEY(t)]; return s ? (s.avg || 0) * Math.log(2 + (s.count || 0)) + (s.favs || 0) * 0.5 : 0; }
     function sorted() {
-      var a = S.tracks.slice(), how = sortSel.value;
+      var a = S.tracks.filter(function (t) { return genre === 'all' || bandOf(t) === genre; }), how = sortSel.value;
       if (how === 'title') a.sort(function (x, y) { return x.title.localeCompare(y.title); });
       if (how === 'fav') a.sort(function (x, y) { return (favs[KEY(y)] ? 1 : 0) - (favs[KEY(x)] ? 1 : 0) || (stars[KEY(y)] || 0) - (stars[KEY(x)] || 0); });
       if (how === 'rating') a.sort(function (x, y) { return (stars[KEY(y)] || 0) - (stars[KEY(x)] || 0); });
@@ -136,8 +136,10 @@
     }
     var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
     var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+    var genre = 'all', gBox = $('r-genres');
     function draw() {
-      listOrder = sorted();
+      listOrder = sorted(); pool = listOrder.length ? listOrder : S.tracks;
+      $('r-count').textContent = genre === 'all' ? 'All ' + S.tracks.length + ' songs' : BANDNAME[genre] + ' · ' + listOrder.length + ' songs';
       list.innerHTML = listOrder.map(function (t, n) {
         var k = KEY(t), r = stars[k] || 0, f = !!favs[k], band = t.style.indexOf('vocal') === 0 ? 'vocal' : t.style, sh = shared[k];
         var st = '';
@@ -175,6 +177,14 @@
       }
     });
     sortSel.addEventListener('change', draw);
+    function setGenre(g) {
+      genre = g; tq = [];
+      [].forEach.call(gBox.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-g') === g); });
+      try { localStorage.setItem('tikiGenre', g); } catch (e) { }
+      draw();
+    }
+    gBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setGenre(b.getAttribute('data-g')); });
+    try { var g0 = localStorage.getItem('tikiGenre'); if (g0 && gBox.querySelector('[data-g="' + g0 + '"]')) setGenre(g0); } catch (e) { }
     function setMode(m) {
       mode = m; tq = [];
       $('r-m-shuf').setAttribute('aria-pressed', m === 'shuffle'); $('r-m-ord').setAttribute('aria-pressed', m === 'order');

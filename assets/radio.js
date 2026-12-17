@@ -20,6 +20,8 @@
   // A shared link (/radio/?song=id) lines that song up first.
   var asked = (function () { try { return new URLSearchParams(location.search).get('song'); } catch (e) { return null; } })(), shared0 = null;
   if (asked) S.tracks.forEach(function (t) { if (t.id === asked) shared0 = t; });
+  // Shared links open at the top of the page, header and all, even if the browser remembers an old scroll spot.
+  if (asked) { try { history.scrollRestoration = 'manual'; } catch (e) { } window.scrollTo(0, 0); }
   var mode = 'shuffle', listOrder = S.tracks.slice(), pool = S.tracks; // listOrder = the song list as sorted and filtered; pool = songs in the chosen genre
   function nextTrack() {
     if (mode === 'order') { var i = lastSong ? listOrder.indexOf(lastSong) : -1; return listOrder[(i + 1) % listOrder.length]; }

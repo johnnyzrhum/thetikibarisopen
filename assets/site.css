@@ -422,3 +422,13 @@ html[data-theme="dark"] .r-feature{background:#0b3f37}
   .nav{border-top:0;border-bottom:0;margin-top:6px}
   .sec-head h2{font-size:18px;padding:7px 24px;white-space:normal}
 }
+
+/* Logo stripes run edge to edge (option 1, 17 Dec 2026): the logo's own end columns repeat out to both sides */
+.masthead{padding-top:0}
+.logo-band{display:flex;align-items:stretch;margin:0 -16px}
+.logo-band .logo{flex:0 1 800px;max-width:800px;margin:0}
+.lb-l,.lb-r{flex:1 1 0;min-width:0;background-size:auto 100%;background-repeat:repeat-x}
+.lb-l{background-image:url(/assets/stripe-l.png)}
+.lb-r{background-image:url(/assets/stripe-r.png)}
+html[data-theme="dark"] .logo img{border:0;border-radius:0;box-shadow:none}
+.logo-band .logo{overflow:hidden}.logo-band .logo img{width:calc(100% + 8px);max-width:none;margin-left:-4px}

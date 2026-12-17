@@ -10,6 +10,16 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function gap() { return 3 + Math.floor(Math.random() * 3); } // 3, 4 or 5 songs
   var tq = [], bq = [], last = null, lastSong = null, until = 0, cur = null, started = false;
+  // Welcome: the first time someone tunes in during a visit, Tiki John greets them before anything else.
+  var WELCOME = S.welcome ? { src: S.welcome, welcome: true } : null, queued = null;
+  var welcomed = (function () { try { return sessionStorage.getItem('tikiWelcomed') === '1'; } catch (e) { return false; } })();
+  function start(item) {
+    if (WELCOME && !welcomed) { welcomed = true; try { sessionStorage.setItem('tikiWelcomed', '1'); } catch (e) { } queued = item; play(WELCOME); }
+    else play(item);
+  }
+  // A shared link (/radio/?song=id) lines that song up first.
+  var asked = (function () { try { return new URLSearchParams(location.search).get('song'); } catch (e) { return null; } })(), shared0 = null;
+  if (asked) S.tracks.forEach(function (t) { if (t.id === asked) shared0 = t; });
   var mode = 'shuffle', listOrder = S.tracks.slice(), pool = S.tracks; // listOrder = the song list as sorted and filtered; pool = songs in the chosen genre
   function nextTrack() {
     if (mode === 'order') { var i = lastSong ? listOrder.indexOf(lastSong) : -1; return listOrder[(i + 1) % listOrder.length]; }
@@ -27,7 +37,13 @@
   }
   function pick() {
     var item;
-    if (!started) { started = true; item = nextBreak(); until = gap(); afterBreak = true; }
+    if (queued) { item = queued; queued = null; return item; }
+    if (!started) {
+      started = true; until = gap();
+      if (shared0) { item = shared0; shared0 = null; return item; }
+      if (WELCOME && !welcomed) return nextTrack();       // the welcome already does the talking, so open on a song
+      item = nextBreak(); afterBreak = true;
+    }
     else if (until <= 0) {
       item = !quipBefore && quip('before');
       if (item) quipBefore = true; else { quipBefore = false; item = nextBreak(); until = gap(); afterBreak = true; }
@@ -39,7 +55,8 @@
     return item;
   }
   function label(item) {
-    if (!item) return ['Press play to tune in', 'Tiki Bar Radio'];
+    if (!item) return shared0 ? ['Press play to hear ' + shared0.title, 'Shared with you · Tiki Bar Radio'] : ['Press play to tune in', 'Tiki Bar Radio'];
+    if (item.welcome) return ['Welcome to Tiki Bar Radio', 'Tiki John says aloha'];
     if (item.quip) return ['A word from Tiki John', 'Station break · Tiki John'];
     if (item.post) return [item.post.title, 'Station break · Tiki John'];
     if (item.style.indexOf('xmas') === 0) return [item.title, 'Christmas classic · public-domain carol, our island arrangement'];
@@ -60,7 +77,7 @@
   }
   function moveNeedle(i) { needle.style.left = (tune.offsetLeft + POS[i] * tune.offsetWidth) + 'px'; }
   function play(item) {
-    cur = item; last = item; if (!item.post && !item.quip) lastSong = item;
+    cur = item; if (!item.welcome) last = item; if (!item.post && !item.quip && !item.welcome) lastSong = item;
     au.src = item.src; au.play().catch(function () { });
     var i = DIAL.indexOf(item); if (i >= 0) { tune.value = i; moveNeedle(i); }
     render();
@@ -86,11 +103,11 @@
   au.addEventListener('error', function () { if (cur) setTimeout(function () { play(pick()); }, 800); });
   au.addEventListener('play', render); au.addEventListener('pause', render);
   au.addEventListener('timeupdate', function () { $('r-bar').style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + '%'; });
-  $('r-play').addEventListener('click', function () { if (!cur) play(pick()); else if (au.paused) au.play().catch(function () { }); else au.pause(); });
+  $('r-play').addEventListener('click', function () { if (!cur) start(pick()); else if (au.paused) au.play().catch(function () { }); else au.pause(); });
 
   // Next knob: each click turns it a notch and skips to the next song in the rotation
   var turns = 0, skip = $('r-skip');
-  skip.addEventListener('click', function () { turns += 45; skip.style.transform = 'rotate(' + turns + 'deg)'; play(pick()); });
+  skip.addEventListener('click', function () { turns += 45; skip.style.transform = 'rotate(' + turns + 'deg)'; if (!cur) start(pick()); else play(pick()); });
 
   // Tuning dial: slide to see what's on each spot, let go to tune it in
   function preview(i) {
@@ -100,9 +117,9 @@
   function tuneIn(i) {
     dial.classList.remove('drag');
     var item = DIAL[i];
-    started = true;
+    var first = !started; started = true; shared0 = null;
     if (item.post || until <= 0) until = gap();
-    play(item);
+    if (first) start(item); else play(item);
   }
   tune.addEventListener('input', function () { preview(+tune.value); });   // keyboard
   tune.addEventListener('change', function () { tuneIn(+tune.value); });
@@ -153,6 +170,19 @@
     }
     var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
     var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+    var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+    var toast = null;
+    function say(msg) {
+      if (!toast) { toast = document.createElement('div'); toast.className = 'r-toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast); }
+      toast.textContent = msg; toast.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+    function share(t) {
+      var url = location.origin + '/radio/song/' + t.id + '/', text = 'Listen to ' + t.title + ' on Tiki Bar Radio';
+      if (navigator.share) { navigator.share({ title: t.title + ' · Tiki Bar Radio', text: text, url: url }).catch(function () { }); return; }
+      var done = function () { say('Link copied. Paste it anywhere to share ' + t.title + '.'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+      else window.prompt('Copy this link:', url);
+    }
     var genre = 'all', gBox = $('r-genres');
     function draw() {
       listOrder = sorted(); pool = listOrder.length ? listOrder : S.tracks;
@@ -164,12 +194,13 @@
         return '<li class="r-row" data-k="' + k + '"><button class="r-pick" data-k="' + k + '"><span class="r-num">' + (n + 1) + '</span><span class="r-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
           '<span class="r-t"><b>' + esc(t.title) + '</b><small>' + BANDNAME[band] + (sh && sh.count ? ' · ' + sh.avg.toFixed(1) + '★ from ' + sh.count : '') + '</small></span></button>' +
           '<span class="r-rate" role="group" aria-label="Your rating">' + st + '</span>' +
-          '<button class="r-fav' + (f ? ' on' : '') + '" data-k="' + k + '" aria-pressed="' + f + '" aria-label="Favorite ' + esc(t.title) + '">' + HEART + '</button></li>';
+          '<button class="r-fav' + (f ? ' on' : '') + '" data-k="' + k + '" aria-pressed="' + f + '" aria-label="Favorite ' + esc(t.title) + '">' + HEART + '</button>' +
+          '<button class="r-share" data-k="' + k + '" aria-label="Share ' + esc(t.title) + '">' + SHARE + '</button></li>';
       }).join('');
       mark(cur);
     }
     function mark(item) {
-      var k = item && !item.post && !item.quip ? KEY(item) : null;
+      var k = item && !item.post && !item.quip && !item.welcome ? KEY(item) : null;
       [].forEach.call(list.children, function (li) { var on = li.getAttribute('data-k') === k; li.classList.toggle('playing', on); li.classList.toggle('paused', on && au.paused); });
     }
     function byKey(k) { for (var i = 0; i < S.tracks.length; i++) if (KEY(S.tracks[i]) === k) return S.tracks[i]; }
@@ -179,9 +210,11 @@
       if (b.classList.contains('r-pick')) {
         var t = byKey(k);
         if (cur === t) { if (au.paused) au.play().catch(function () { }); else au.pause(); return; }
-        started = true; if (until <= 0) until = gap();
+        var first = !started; started = true; shared0 = null; if (until <= 0) until = gap();
         tq = tq.filter(function (x) { return x !== t; });
-        play(t);
+        if (first) start(t); else play(t);
+      } else if (b.classList.contains('r-share')) {
+        share(byKey(k));
       } else if (b.classList.contains('r-star')) {
         var r = +b.getAttribute('data-r'); if (stars[k] === r) r = 0;
         if (r) stars[k] = r; else delete stars[k];
@@ -212,6 +245,7 @@
     try { if (localStorage.getItem('tikiMode') === 'order') setMode('order'); } catch (e) { }
     window.tikiList = { mark: mark };
     draw();
+    if (shared0) { var row = list.querySelector('.r-row[data-k="' + KEY(shared0) + '"]'); if (row) { row.classList.add('shared'); setTimeout(function () { set.scrollIntoView({ block: 'start' }); }, 50); } }
   }
   moveNeedle(0); render();
 

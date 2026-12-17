@@ -432,3 +432,19 @@ html[data-theme="dark"] .r-feature{background:#0b3f37}
 .lb-r{background-image:url(/assets/stripe-r.png)}
 html[data-theme="dark"] .logo img{border:0;border-radius:0;box-shadow:none}
 .logo-band .logo{overflow:hidden}.logo-band .logo img{width:calc(100% + 8px);max-width:none;margin-left:-4px}
+
+/* Song sharing (17 Dec 2026) */
+.r-share{background:none;border:0;padding:0;width:40px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px;flex:0 0 auto}
+.r-share svg{width:20px;height:20px;fill:none;stroke:var(--ink2,#6B5236);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.r-share:hover svg,.r-share:focus-visible svg{stroke:var(--act,#B32600)}
+.r-row.shared{outline:2px dashed var(--sun,#F3A724);outline-offset:-2px;border-radius:12px}
+.r-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#3E250C;color:#FFF7EA;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw}
+.r-toast.show{opacity:1;transform:translate(-50%,0)}
+html[data-theme="dark"] .r-share svg{stroke:#b9cbc6}
+html[data-theme="dark"] .r-toast{background:#FFF7EA;color:#3E250C}
+@media (max-width:560px){.r-share{width:34px}}
+/* Keep song titles readable: when the list is narrow, the stars, heart and share drop under the title. */
+.r-row{flex-wrap:wrap;row-gap:0}
+.r-pick{flex:1 1 170px}
+.r-row .r-rate{margin-left:auto}
+.r-share:focus-visible{outline:3px solid var(--aqua);outline-offset:1px}

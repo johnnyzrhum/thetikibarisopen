@@ -32,8 +32,9 @@
     toast.textContent = msg; toast.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { toast.classList.remove('show'); }, 2200);
   }
   function share(t) {
-    var url = location.origin + '/radio/song/' + t.id + '/', text = 'Listen to ' + t.title + ' on Tiki Bar Radio';
-    if (navigator.share) { navigator.share({ title: t.title + ' · Tiki Bar Radio', text: text, url: url }).catch(function () { }); return; }
+    var url = location.origin + '/radio/song/' + t.id + '/';
+    // Link and title only: some apps glue a "text" onto the end of the link and break it.
+    if (navigator.share) { navigator.share({ title: t.title + ' · Tiki Bar Radio', url: url }).catch(function () { }); return; }
     var done = function () { say('Link copied. Paste it anywhere to share ' + t.title + '.'); };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
     else window.prompt('Copy this link:', url);
@@ -156,7 +157,7 @@
   if (sn) sn.addEventListener('click', function () {
     if (lastSong) return share(lastSong);
     var url = location.origin + '/radio/';
-    if (navigator.share) { navigator.share({ title: 'Tiki Bar Radio', text: 'Original island music, with Tiki John pouring the drinks', url: url }).catch(function () { }); return; }
+    if (navigator.share) { navigator.share({ title: 'Tiki Bar Radio', url: url }).catch(function () { }); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say('Link copied. Paste it anywhere to share Tiki Bar Radio.'); }, function () { window.prompt('Copy this link:', url); });
     else window.prompt('Copy this link:', url);
   });

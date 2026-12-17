@@ -92,7 +92,10 @@
     return m[Math.min(m.length - 1, Math.floor((f * BANDS.length - k) * m.length))];
   }
   function moveNeedle(i) { needle.style.left = (tune.offsetLeft + POS[i] * tune.offsetWidth) + 'px'; }
+  var hist = [], goingBack = false; // what played before, for the Back side of the knob
   function play(item) {
+    if (cur && cur !== item && !goingBack) { hist.push(cur); if (hist.length > 50) hist.shift(); }
+    goingBack = false;
     cur = item; if (!item.welcome) last = item; if (!item.post && !item.quip && !item.welcome) lastSong = item;
     au.src = item.src; au.play().catch(function () { });
     var i = DIAL.indexOf(item); if (i >= 0) { tune.value = i; moveNeedle(i); }
@@ -119,12 +122,27 @@
   au.addEventListener('ended', function () { play(pick()); });
   au.addEventListener('error', function () { if (cur) setTimeout(function () { play(pick()); }, 800); });
   au.addEventListener('play', render); au.addEventListener('pause', render);
-  au.addEventListener('timeupdate', function () { $('r-bar').style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + '%'; });
+  // Song position: the bar fills as it plays; drag or click it to jump to any point.
+  var seek = $('r-seek'), seeking = false;
+  function showPos() { var f = au.duration ? au.currentTime / au.duration : 0; $('r-bar').style.width = f * 100 + '%'; if (!seeking) seek.value = Math.round(f * 1000); }
+  au.addEventListener('timeupdate', showPos);
+  seek.addEventListener('input', function () { seeking = true; $('r-bar').style.width = seek.value / 10 + '%'; if (au.duration) au.currentTime = seek.value / 1000 * au.duration; });
+  seek.addEventListener('change', function () { seeking = false; });
+  seek.addEventListener('pointerup', function () { seeking = false; });
   $('r-play').addEventListener('click', function () { if (!cur) start(pick()); else if (au.paused) au.play().catch(function () { }); else au.pause(); });
 
-  // Next knob: each click turns it a notch and skips to the next song in the rotation
+  // Back · Next knob: the right side turns it forward to the next song, the left side turns it back.
+  // Back restarts the song if it's more than a few seconds in, like any player; tap again to go to the one before.
   var turns = 0, skip = $('r-skip');
-  skip.addEventListener('click', function () { turns += 45; skip.style.transform = 'rotate(' + turns + 'deg)'; if (!cur) start(pick()); else play(pick()); });
+  $('r-next').addEventListener('click', function () { turns += 45; skip.style.transform = 'rotate(' + turns + 'deg)'; if (!cur) start(pick()); else play(pick()); });
+  $('r-prev').addEventListener('click', function () {
+    turns -= 45; skip.style.transform = 'rotate(' + turns + 'deg)';
+    if (!cur) return start(pick());
+    if (au.currentTime > 4 || !hist.length) { au.currentTime = 0; au.play().catch(function () { }); return; }
+    var back = hist.pop(); goingBack = true;
+    if (!cur.post && !cur.quip && !cur.welcome) tq.unshift(cur); // Next brings you back to where you were
+    play(back);
+  });
 
   // Tuning dial: slide to see what's on each spot, let go to tune it in
   function preview(i) {

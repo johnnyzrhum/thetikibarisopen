@@ -453,3 +453,22 @@ html[data-theme="dark"] .r-toast{background:#FFF7EA;color:#3E250C}
 .r-btnrow .r-popbtn{margin:0}
 .r-sharenow{display:inline-flex;align-items:center;gap:8px}
 .r-sharenow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Song position slider and Back · Next knob (17 Dec 2026) */
+.r-prog{position:relative;height:8px;overflow:visible}
+.r-prog i{border-radius:999px}
+.r-seek{position:absolute;left:0;right:0;top:-9px;width:100%;height:26px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;z-index:3}
+.r-seek::-webkit-slider-runnable-track{height:26px;background:none}
+.r-seek::-moz-range-track{height:26px;background:none}
+.r-seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:5px;border-radius:50%;background:var(--flame);border:2px solid #3e250c;opacity:0;transition:opacity .15s}
+.r-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--flame);border:2px solid #3e250c;opacity:0}
+.radio-set.on .r-seek::-webkit-slider-thumb,.r-seek:hover::-webkit-slider-thumb,.r-seek:focus-visible::-webkit-slider-thumb{opacity:1}
+.radio-set.on .r-seek::-moz-range-thumb,.r-seek:hover::-moz-range-thumb{opacity:1}
+.r-seek:focus-visible{outline:3px solid var(--aqua);outline-offset:2px;border-radius:8px}
+.r-skipw .r-knob{cursor:default}
+.r-half{position:absolute;top:0;width:50%;height:66px;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;z-index:2}
+.r-prev{left:-10px;justify-content:flex-start}.r-next{right:-10px;justify-content:flex-end}
+.r-half svg{width:16px;height:16px;fill:none;stroke:#f4dcc0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.r-half:hover svg{opacity:1}
+.r-half:focus-visible{outline:3px solid var(--aqua);outline-offset:2px;border-radius:12px}
+.r-skipw{padding:0 14px}
+@media (max-width:560px){.r-half{height:56px}}
